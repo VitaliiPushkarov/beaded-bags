@@ -12,6 +12,7 @@ import {
   ChevronDown,
   FileText,
   Factory,
+  FolderHeart,
   Home,
   Mail,
   Package,
@@ -46,6 +47,7 @@ type AdminNavItem = AdminNavLinkItem | AdminNavGroupItem
 const NAV_ITEMS: AdminNavItem[] = [
   { kind: 'link', href: '/admin', label: 'Огляд', icon: Home },
   { kind: 'link', href: '/admin/products', label: 'Товари', icon: Package },
+  { kind: 'link', href: '/admin/collections', label: 'Колекції', icon: FolderHeart },
   {
     kind: 'link',
     href: '/admin/orders',

@@ -15,6 +15,7 @@ import {
   OptionalText,
 } from '@/lib/admin-product-input'
 import { revalidateProductCache } from '@/lib/revalidate-products'
+import { CollectionIdsSchema } from '@/lib/collections/input'
 
 const NullableIntSchema = z.preprocess(
   (value) => {
@@ -76,6 +77,7 @@ const NullablePriceSchema = z.preprocess(
 
 // --------- Zod schema for product creation (incl. variants, but without straps/addons/images relations) ---------
 const ProductCreateSchema = z.object({
+  collectionIds: CollectionIdsSchema.optional().default([]),
   name: z.string().trim().min(1),
   nameEn: z.string().trim().optional().nullable(),
   slug: z.string().trim().min(1),
@@ -221,6 +223,9 @@ export async function POST(req: NextRequest) {
 
     const created = await prisma.product.create({
       data: {
+        ProductCollection: {
+          create: data.collectionIds.map((id) => ({ Collection: { connect: { id } } })),
+        },
         name: data.name,
         nameEn: data.nameEn ?? null,
         slug: data.slug,

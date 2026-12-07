@@ -28,6 +28,7 @@ import {
 } from './product-form-shared'
 
 type Props = {
+  collections?: Array<{ id: string; name: string; isPublished: boolean }>
   initial?: ProductFormValues
   mode: 'create' | 'edit'
   addonVariantOptions?: AddonVariantOption[]
@@ -50,6 +51,7 @@ type Props = {
 
 export default function ProductForm({
   initial,
+  collections = [],
   mode,
   addonVariantOptions,
   upsertVariantAddon,
@@ -62,6 +64,7 @@ export default function ProductForm({
     initial
       ? {
           ...initial,
+          collectionIds: initial.collectionIds ?? [],
           nameEn: initial.nameEn ?? '',
           basePriceUSD: initial.basePriceUSD ?? '',
           descriptionEn: initial.descriptionEn ?? '',
@@ -129,6 +132,7 @@ export default function ProductForm({
           }),
         }
       : {
+          collectionIds: [],
           name: '',
           nameEn: '',
           slug: '',
@@ -617,6 +621,24 @@ export default function ProductForm({
               />
             </label>
           </div>
+
+          <fieldset className="rounded-lg border border-slate-200 p-3">
+            <legend className="px-1 text-sm font-medium">Колекції</legend>
+            <div className="flex max-h-48 flex-wrap gap-4 overflow-y-auto">
+              {collections.map((collection) => (
+                <label key={collection.id} className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" checked={values.collectionIds?.includes(collection.id) ?? false} onChange={(event) => {
+                    const checked = event.target.checked
+                    setValues((previous) => ({ ...previous, collectionIds: checked
+                      ? [...(previous.collectionIds ?? []), collection.id]
+                      : (previous.collectionIds ?? []).filter((id) => id !== collection.id) }))
+                  }} />
+                  {collection.name}{!collection.isPublished && ' (чернетка)'}
+                </label>
+              ))}
+              {collections.length === 0 && <p className="text-sm text-slate-500">Створіть колекції в розділі «Колекції», щоб додавати до них товари.</p>}
+            </div>
+          </fieldset>
 
           <div className="grid gap-4 sm:grid-cols-6">
             <label className="block text-sm font-medium">

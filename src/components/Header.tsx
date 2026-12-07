@@ -258,6 +258,11 @@ export default function Header() {
                 </Link>
               </li>
               <li className="font-medium border-b py-4 border-gray-300">
+                <Link href="/collections" onClick={closeMobileMenu}>
+                  {t('Колекції', 'Collections')}
+                </Link>
+              </li>
+              <li className="font-medium border-b py-4 border-gray-300">
                 <Link href="/sale" onClick={closeMobileMenu}>
                   {t('Sale', 'Sale')}
                 </Link>

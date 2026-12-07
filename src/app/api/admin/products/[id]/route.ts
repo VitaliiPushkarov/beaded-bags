@@ -22,6 +22,7 @@ import {
   type ExistingVariantOptions,
 } from '@/lib/admin-product-option-reconcile'
 import { revalidateProductCache } from '@/lib/revalidate-products'
+import { CollectionIdsSchema } from '@/lib/collections/input'
 
 const NullableIntSchema = z.preprocess(
   (value) => {
@@ -108,6 +109,7 @@ const VariantSchema = z.object({
 })
 
 const ProductSchema = z.object({
+  collectionIds: CollectionIdsSchema.optional(),
   name: z.string().min(1),
   nameEn: z.string().optional().nullable(),
   slug: z.string().min(1),
@@ -203,6 +205,13 @@ export async function PATCH(
         const updated = await tx.product.update({
           where: { id },
           data: {
+            ProductCollection: data.collectionIds ? {
+              deleteMany: { collectionId: { notIn: data.collectionIds } },
+              createMany: {
+                data: data.collectionIds.map((collectionId) => ({ collectionId })),
+                skipDuplicates: true,
+              },
+            } : undefined,
             name: data.name,
             nameEn: data.nameEn ?? null,
             slug: data.slug,

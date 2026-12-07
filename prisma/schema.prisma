@@ -691,32 +691,36 @@ model LiqPayCatalogMapping {
 }
 
 model Collection {
-  id                String              @id
+  id                String              @id @default(cuid())
   slug              String              @unique
   name              String
+  nameEn            String?
   h1                String
   metaTitle         String?
   metaDescription   String?
   intro             String?
+  introEn           String?
   faqJson           Json?
   defaultType       ProductType?
   defaultGroup      ProductGroup?
   isIndexable       Boolean             @default(true)
+  isPublished       Boolean             @default(false)
   sort              Int                 @default(0)
   createdAt         DateTime            @default(now())
-  updatedAt         DateTime
+  updatedAt         DateTime            @updatedAt
   ProductCollection ProductCollection[]
 
   @@index([isIndexable, sort])
+  @@index([isPublished, sort])
 }
 
 model ProductCollection {
-  id           String     @id
+  id           String     @id @default(cuid())
   productId    String
   collectionId String
   sort         Int        @default(0)
   createdAt    DateTime   @default(now())
-  updatedAt    DateTime
+  updatedAt    DateTime   @updatedAt
   Collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
   Product      Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
 

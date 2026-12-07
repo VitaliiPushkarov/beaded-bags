@@ -207,6 +207,7 @@ export type VariantInput = {
 
 export type ProductFormValues = {
   id?: string
+  collectionIds?: string[]
   name: string
   nameEn: string
   slug: string

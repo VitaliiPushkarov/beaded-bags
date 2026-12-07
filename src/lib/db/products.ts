@@ -7,6 +7,7 @@ import {
 } from '@/lib/prisma-resilience'
 
 type GetProductsParams = {
+  collectionSlug?: string
   search?: string
   color?: string
   type?: ProductType
@@ -144,6 +145,12 @@ function buildWhere(params: GetProductsParams): Prisma.ProductWhereInput {
     status: 'PUBLISHED',
   }
   const andFilters: Prisma.ProductWhereInput[] = []
+
+  if (params.collectionSlug) {
+    where.ProductCollection = {
+      some: { Collection: { slug: params.collectionSlug, isPublished: true } },
+    }
+  }
 
   // Filter by type
   if (types && types.length > 0) {

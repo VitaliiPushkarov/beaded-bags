@@ -17,6 +17,7 @@ const nice = (s: string) =>
 
 /** Мапа підписів для поширених роутів/фільтрів */
 const LABELS_UK: Record<string, string> = {
+  collections: 'Колекції',
   shop: 'Каталог',
   sumky: 'Сумки',
   bananky: 'Бананки',
@@ -46,6 +47,7 @@ const LABELS_UK: Record<string, string> = {
 }
 
 const LABELS_EN: Record<string, string> = {
+  collections: 'Collections',
   shop: 'Catalog',
   sumky: 'Bags',
   bananky: 'Belt Bags',

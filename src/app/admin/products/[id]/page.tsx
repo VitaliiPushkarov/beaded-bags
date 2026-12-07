@@ -4,6 +4,7 @@ import ProductForm from '../ProductsForm'
 import type { ProductType, ProductGroup } from '@prisma/client'
 import { resolveDiscountPercent } from '@/lib/pricing'
 import { resolveAvailabilityStatus } from '@/lib/availability'
+import { getAdminCollections } from '@/lib/collections/repository'
 
 type PageProps = {
   params: Promise<{ id: string }>
@@ -55,9 +56,11 @@ async function getAvailableAddonVariant(addonVariantId: string) {
 
 export default async function AdminProductEditPage({ params }: PageProps) {
   const { id } = await params
+  const collections = await getAdminCollections()
   const product = await prisma.product.findUnique({
     where: { id },
     include: {
+      ProductCollection: { select: { collectionId: true } },
       variants: {
         orderBy: [{ sortCatalog: 'asc' }, { id: 'asc' }],
         include: {
@@ -309,6 +312,7 @@ export default async function AdminProductEditPage({ params }: PageProps) {
 
   const initial = {
     id: product.id,
+    collectionIds: product.ProductCollection.map((item) => item.collectionId),
     name: product.name,
     nameEn: (product as any).nameEn ?? '',
     slug: product.slug,
@@ -444,6 +448,7 @@ export default async function AdminProductEditPage({ params }: PageProps) {
       <div className="my-6">
         <ProductForm
           mode="edit"
+          collections={collections}
           initial={initial as any}
           addonVariantOptions={addonVariantOptions}
           upsertVariantAddon={upsertVariantAddon}

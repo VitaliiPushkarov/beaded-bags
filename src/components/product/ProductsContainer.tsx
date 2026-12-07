@@ -284,6 +284,8 @@ export default function ProductsContainer({
   lockedGroup,
   accessorySubcategoryOptions,
   title = 'Каталог',
+  description,
+  breadcrumbs,
   saleOnly = false,
 }: {
   initialProducts: ProductWithVariants[]
@@ -293,6 +295,8 @@ export default function ProductsContainer({
   lockedGroup?: UIFilters['group']
   accessorySubcategoryOptions?: Array<{ value: string; label: string }>
   title?: string
+  description?: string
+  breadcrumbs?: Array<{ label: string; href?: string }>
   /**
    * Сторінка сама по собі є розпродажем (/sale): список уже зібраний зі знижок,
    * тож картки мають відкриватись на знижених варіантах без фільтра «On sale».
@@ -821,7 +825,7 @@ export default function ProductsContainer({
 
   return (
     <div className="max-w-[1440px] mx-auto py-6 px-5 md:px-[50px] 2xl:max-w-full">
-      <Breadcrumbs />
+      <Breadcrumbs override={breadcrumbs} />
       <div className="flex items-center justify-between md:gap-3 py-4 lg:items-end">
         <h1
           className="min-w-0 flex-1 text-2xl max-lg:truncate lg:flex-none lg:text-3xl"
@@ -848,6 +852,7 @@ export default function ProductsContainer({
         </button>
       </div>
 
+      {description && <p className="mb-6 max-w-3xl whitespace-pre-line text-gray-600">{description}</p>}
       <ProductsFilter
         value={ui}
         onChange={(next) => {

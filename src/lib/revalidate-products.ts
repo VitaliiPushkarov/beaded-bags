@@ -65,6 +65,8 @@ export function revalidateProductCache({ reason, before, after }: RevalidateInpu
   // discount/availability), not only on type/group/status changes.
   paths.add('/shop')
   paths.add('/sale')
+  revalidatePath('/collections', 'layout')
+  revalidatePath('/admin/collections', 'layout')
 
   // Product sitemap should refresh only when URL structure may change:
   // new product, deleted product, or slug changed.

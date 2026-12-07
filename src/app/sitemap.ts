@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import { getBlogPosts } from '@/lib/blog'
 import { getAccessorySubcategorySlugs } from '@/lib/shop-taxonomy'
 import { getSiteUrl } from '@/lib/site-url'
+import { getPublishedCollections } from '@/lib/collections/repository'
 
 export const revalidate = 3600
 export const dynamic = 'force-dynamic'
@@ -11,11 +12,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const enSiteUrl = getSiteUrl('en')
   const accessorySubcategories = getAccessorySubcategorySlugs()
   const blogPosts = await getBlogPosts()
+  const collections = await getPublishedCollections()
 
   const staticPages = [
     '/',
     '/sale',
     '/shop',
+    '/collections',
     '/shop/sumky',
     '/shop/bananky',
     '/shop/shopery',
@@ -60,5 +63,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }))
 
-  return [...staticEntries, ...blogEntries]
+  const collectionEntries: MetadataRoute.Sitemap = collections.filter((collection) => collection.isIndexable).map((collection) => {
+    const path = `/collections/${collection.slug}`
+    return {
+      url: `${ukSiteUrl}${path}`,
+      alternates: { languages: { uk: `${ukSiteUrl}${path}`, en: `${enSiteUrl}${path}`, 'x-default': `${ukSiteUrl}${path}` } },
+      lastModified: collection.updatedAt,
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    }
+  })
+  return [...staticEntries, ...blogEntries, ...collectionEntries]
 }
