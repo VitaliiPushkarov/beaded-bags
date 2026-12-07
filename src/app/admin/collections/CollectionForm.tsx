@@ -71,7 +71,7 @@ export default function CollectionForm({ initial, products }: {
           </label>
           <label className="text-sm font-medium">URL колекції
             <input required maxLength={150} pattern="[a-z0-9]+(-[a-z0-9]+)*" title="Латинські літери, цифри та дефіси" value={values.slug} onChange={(event) => setValues({ ...values, slug: event.target.value })} placeholder="summer-2026" className={inputClass} />
-            <span className="mt-1 block font-normal text-slate-500">/collections/{values.slug || 'summer-2026'}</span>
+            <span className="mt-1 block font-normal text-slate-500">/shop/{values.slug || 'summer-2026'}</span>
           </label>
           <label className="text-sm font-medium">Порядок у списку колекцій
             <input type="number" required min={0} max={100000} value={values.sort} onChange={(event) => setValues({ ...values, sort: Number(event.target.value) })} className={inputClass} />

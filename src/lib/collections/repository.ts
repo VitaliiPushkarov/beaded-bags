@@ -1,7 +1,27 @@
 import { cache } from 'react'
+import { unstable_cache } from 'next/cache'
 import { prisma } from '@/lib/prisma'
-import { withPrismaRetry } from '@/lib/prisma-resilience'
+import { withPrismaRetry, isPrismaAvailabilityError } from '@/lib/prisma-resilience'
 import type { CollectionInput } from './input'
+import type { CollectionNavigationItem } from './navigation'
+
+const cachedNavigation = unstable_cache(() => withPrismaRetry(
+  () => prisma.collection.findMany({
+    where: { isPublished: true },
+    orderBy: [{ sort: 'asc' }, { name: 'asc' }],
+    select: { slug: true, name: true, nameEn: true },
+  }), { scope: 'collections.navigation' },
+), ['collection-navigation'], { tags: ['collection-navigation'], revalidate: 300 })
+
+export async function getCollectionNavigation(): Promise<CollectionNavigationItem[]> {
+  try {
+    return await cachedNavigation()
+  } catch (error) {
+    if (!isPrismaAvailabilityError(error)) throw error
+    console.error('Collection navigation temporarily unavailable')
+    return []
+  }
+}
 
 export function getAdminCollections() {
   return prisma.collection.findMany({

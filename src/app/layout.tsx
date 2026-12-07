@@ -11,6 +11,7 @@ import { LocaleProvider } from '@/lib/i18n'
 import { getRequestLocale } from '@/lib/server-locale'
 import type { Locale } from '@/lib/locale'
 import { getSiteUrl, toAbsoluteUrl } from '@/lib/site-url'
+import { getCollectionNavigation } from '@/lib/collections/repository'
 
 function metadataByLocale(locale: Locale): Metadata {
   const siteUrl = getSiteUrl(locale)
@@ -66,6 +67,7 @@ export default async function RootLayout({
 }) {
   const locale = await getRequestLocale()
   const siteUrl = getSiteUrl(locale)
+  const collections = await getCollectionNavigation()
   const websiteJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
@@ -125,7 +127,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
           <SpeedInsights />
           <ScrollToTop />
-          <Header />
+          <Header collections={collections} />
           <main className="max-w-full mx-auto">{children}</main>
           <Analytics />
           <CartDrawer />

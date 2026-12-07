@@ -18,7 +18,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/',
     '/sale',
     '/shop',
-    '/collections',
     '/shop/sumky',
     '/shop/bananky',
     '/shop/shopery',
@@ -64,7 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }))
 
   const collectionEntries: MetadataRoute.Sitemap = collections.filter((collection) => collection.isIndexable).map((collection) => {
-    const path = `/collections/${collection.slug}`
+    const path = `/shop/${collection.slug}`
     return {
       url: `${ukSiteUrl}${path}`,
       alternates: { languages: { uk: `${ukSiteUrl}${path}`, en: `${enSiteUrl}${path}`, 'x-default': `${ukSiteUrl}${path}` } },

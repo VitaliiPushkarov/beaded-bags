@@ -65,6 +65,7 @@ export function revalidateProductCache({ reason, before, after }: RevalidateInpu
   // discount/availability), not only on type/group/status changes.
   paths.add('/shop')
   paths.add('/sale')
+  revalidatePath('/shop/[category]', 'page')
   revalidatePath('/collections', 'layout')
   revalidatePath('/admin/collections', 'layout')
 

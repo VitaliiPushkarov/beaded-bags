@@ -1,8 +1,9 @@
+import CollectionCategory, { collectionCategoryMetadata } from './CollectionCategory'
 import ProductsContainer from '@/components/product/ProductsContainer'
 import { getProductsLite } from '@/lib/db/products'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound, permanentRedirect } from 'next/navigation'
+import { permanentRedirect } from 'next/navigation'
 import {
   getAccessorySubcategoryConfig,
   getLocalizedAccessorySubcategories,
@@ -90,7 +91,7 @@ export async function generateMetadata({
   const config = getLocalizedShopCategoryConfig(category, locale)
 
   if (!config) {
-    notFound()
+    return collectionCategoryMetadata(category, sp)
   }
 
   if (config.redirectTo) {
@@ -133,7 +134,7 @@ export default async function ShopCategoryPage({
   const config = getLocalizedShopCategoryConfig(category, locale)
 
   if (!config) {
-    notFound()
+    return <CollectionCategory slug={category} />
   }
 
   if (config.redirectTo) {

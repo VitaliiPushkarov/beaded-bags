@@ -10,6 +10,7 @@ import { POST } from '@/app/api/admin/collections/route'
 import { PATCH, DELETE } from '@/app/api/admin/collections/[id]/route'
 import { POST as createProduct } from '@/app/api/admin/products/route'
 import { PATCH as updateProduct } from '@/app/api/admin/products/[id]/route'
+import { collectionCategoryLinks } from './navigation'
 import { CollectionInputSchema, CollectionIdsSchema, collectionError } from './input'
 import { saveCollection, deleteCollection, getPublishedCollections, getPublishedCollection } from './repository'
 
@@ -160,11 +161,16 @@ test('database conflicts and missing records return actionable statuses', () => 
 
 test('successful collection saves invalidate the public list, detail pages and sitemap', async (t) => {
   const paths: string[] = []
+  const tags: string[] = []
+  stubMethod(t, nextCache, 'revalidateTag', (tag: string) => { tags.push(tag) })
   stubMethod(t, nextCache, 'revalidatePath', (path: string) => { paths.push(path) })
   stubMethod(t, prisma.collection, 'create', async () => ({ id: 'c1', slug: 'winter-2026' }))
   const response = await POST(await adminRequest(t, input()))
   assert.equal(response.status, 201)
   assert.ok(paths.includes('/collections'))
+  assert.ok(paths.includes('/shop/[category]'))
+  assert.ok(paths.includes('/'))
+  assert.deepEqual(tags, ['collection-navigation'])
   assert.ok(paths.includes('/sitemap.xml'))
   assert.ok(paths.includes('/admin/collections'))
 })
@@ -214,4 +220,24 @@ test('product edits preserve existing membership order and distinguish omitted f
       createMany: { data: collectionIds.map((collectionId) => ({ collectionId })), skipDuplicates: true },
     } : undefined)
   }
+})
+
+test('custom categories cannot shadow built-in categories or structural shop routes', () => {
+  for (const slug of ['sumky', 'bananky', 'shopery', 'chohly', 'accessories', 'prykrasy', 'group']) {
+    assert.equal(CollectionInputSchema.safeParse({ ...input(), slug }).success, false)
+  }
+})
+
+test('category menu uses direct shop URLs, admin order, translations and Ukrainian fallback', () => {
+  const categories = [
+    { slug: 'winter-2026', name: 'Зима 2026', nameEn: 'Winter 2026' },
+    { slug: '2025', name: '2025', nameEn: null },
+  ]
+  const links = collectionCategoryLinks(categories, 'en')
+  assert.deepEqual(links.map(({ label, href }) => ({ label, href })), [
+    { label: 'Winter 2026', href: '/shop/winter-2026' },
+    { label: '2025', href: '/shop/2025' },
+  ])
+  assert.equal(collectionCategoryLinks(categories, 'uk')[0].label, 'Зима 2026')
+  assert.deepEqual(collectionCategoryLinks([], 'uk'), [])
 })

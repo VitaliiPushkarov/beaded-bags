@@ -20,7 +20,7 @@ export default async function AdminCollectionsPage() {
                 <td className="p-3"><Link className="font-medium underline" href={`/admin/collections/${collection.id}`}>{collection.name}</Link><span className="block text-xs text-slate-500">{collection.slug}</span></td>
                 <td className="p-3">{collection.isPublished ? 'Опублікована' : 'Чернетка'}</td>
                 <td className="p-3">{collection._count.ProductCollection}</td>
-                <td className="p-3">{collection.isPublished && <Link href={`/collections/${collection.slug}`} target="_blank" rel="noreferrer" className="underline">На сайті ↗</Link>}</td>
+                <td className="p-3">{collection.isPublished && <Link href={`/shop/${collection.slug}`} target="_blank" rel="noreferrer" className="underline">На сайті ↗</Link>}</td>
               </tr>
             ))}</tbody>
           </table>

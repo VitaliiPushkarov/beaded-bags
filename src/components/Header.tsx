@@ -8,8 +8,9 @@ import { useState, useEffect } from 'react'
 import CatalogMenu from './CatalogMenu'
 import { usePathname } from 'next/navigation'
 import { useLocale, useT } from '@/lib/i18n'
+import { collectionCategoryLinks, type CollectionNavigationItem } from '@/lib/collections/navigation'
 
-export default function Header() {
+export default function Header({ collections = [] }: { collections?: CollectionNavigationItem[] }) {
   const locale = useLocale()
   const t = useT()
   const localeOptions =
@@ -126,7 +127,7 @@ export default function Header() {
 
           {/* Left nav desktop */}
           <nav className="hidden lg:flex items-center gap-12">
-            <CatalogMenu />
+            <CatalogMenu collections={collections} />
           </nav>
 
           {/* Center logo */}
@@ -258,11 +259,6 @@ export default function Header() {
                 </Link>
               </li>
               <li className="font-medium border-b py-4 border-gray-300">
-                <Link href="/collections" onClick={closeMobileMenu}>
-                  {t('Колекції', 'Collections')}
-                </Link>
-              </li>
-              <li className="font-medium border-b py-4 border-gray-300">
                 <Link href="/sale" onClick={closeMobileMenu}>
                   {t('Sale', 'Sale')}
                 </Link>
@@ -312,6 +308,13 @@ export default function Header() {
                   {t('Аксесуари', 'Accessories')}
                 </Link>
               </li>
+              {collectionCategoryLinks(collections, locale).map((category) => (
+                <li key={category.key} className="border-b py-4 border-gray-300">
+                  <Link href={category.href} onClick={closeMobileMenu}>
+                    {category.label}
+                  </Link>
+                </li>
+              ))}
               <li className=" border-b py-4 border-gray-300">
                 <Link href="/info" onClick={closeMobileMenu}>
                   {t('Інфо', 'Info')}

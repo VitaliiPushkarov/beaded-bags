@@ -6,6 +6,7 @@ import { ChevronDown } from 'lucide-react'
 import clsx from 'clsx'
 import { getLocalizedAccessorySubcategories } from '@/lib/shop-taxonomy'
 import { useT, useLocale } from '@/lib/i18n'
+import { collectionCategoryLinks, type CollectionNavigationItem } from '@/lib/collections/navigation'
 
 type MegaMenuLink = {
   key: string
@@ -16,15 +17,16 @@ type MegaMenuLink = {
 
 export default function CatalogMegaMenu({
   onLinkClick,
+  collections = [],
 }: {
   onLinkClick?: () => void
+  collections?: CollectionNavigationItem[]
 }) {
   const locale = useLocale()
   const t = useT()
 
   const DISCOVER_LINKS: Array<{ label: string; href: string }> = [
     { label: t('Всі товари', 'All products'), href: '/shop' },
-    { label: t('Колекції', 'Collections'), href: '/collections' },
     { label: t('Sale', 'Sale'), href: '/sale' },
     /* { label: t('Бісер', 'Beads'), href: '/shop/group/beads' },
     { label: t('Плетіння', 'Weaving'), href: '/shop/group/weaving' }, */
@@ -48,6 +50,7 @@ export default function CatalogMegaMenu({
         href: `/shop/accessories/${subcategory.slug}`,
       })),
     },
+    ...collectionCategoryLinks(collections, locale),
   ]
 
   const [open, setOpen] = useState(false)
@@ -112,7 +115,7 @@ export default function CatalogMegaMenu({
       {/* Дропдаун */}
       {open && (
         <div
-          className="absolute left-0 top-[calc(100%+30px)] w-[980px] lg:px-[50px] px-6 bg-white border-b border-gray-900 p-10 grid grid-cols-3 gap-14"
+          className="absolute left-0 top-[calc(100%+30px)] max-h-[calc(100dvh-140px)] overflow-y-auto w-[980px] lg:px-[50px] px-6 bg-white border-b border-gray-900 p-10 grid grid-cols-3 gap-14"
           role="menu"
         >
           <div className="space-y-8">

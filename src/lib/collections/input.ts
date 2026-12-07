@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { getShopCategoryConfig } from '@/lib/shop-taxonomy'
 
 export const CollectionIdsSchema = z.array(z.string().trim().min(1)).max(500)
   .transform((ids) => [...new Set(ids)])
@@ -7,7 +8,8 @@ export const CollectionInputSchema = z.object({
   name: z.string().trim().min(1, 'Вкажіть назву колекції').max(150),
   nameEn: z.string().trim().max(150).default(''),
   slug: z.string().trim().min(1).max(150)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'URL: латинські літери, цифри та дефіси'),
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'URL: латинські літери, цифри та дефіси')
+    .refine((slug) => slug !== 'group' && !getShopCategoryConfig(slug), 'Цей URL вже зайнятий категорією каталогу'),
   intro: z.string().trim().max(10000).default(''),
   introEn: z.string().trim().max(10000).default(''),
   metaTitle: z.string().trim().max(250).default(''),
