@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { test } from 'node:test'
+import { mock, test } from 'node:test'
 
 import {
   applyPaidOrderInventoryTx,
@@ -159,7 +159,7 @@ function makeTx(
       },
     },
     product: {
-      update: async () => undefined,
+      update: mock.fn(async () => undefined),
       findMany: async ({ where }: { where: { id: { in: string[] } } }) =>
         where.id.in.map((id) => ({
           id,
@@ -301,7 +301,7 @@ test('untracked variants (no inventory row) are skipped both ways', async () => 
   assert.ok(order.inventoryAppliedAt instanceof Date)
 })
 
-test('production adds finished goods and consumes matching materials', async () => {
+test('production preserves finished goods and availability while consuming matching materials', async () => {
   const variants: VariantRow[] = [
     {
       id: 'v1',
@@ -333,8 +333,10 @@ test('production adds finished goods and consumes matching materials', async () 
     qty: 4,
   })
 
-  // 4 units produced on top of the existing 1
-  assert.equal(variants[0].finishedGoodsQty, 5)
+  assert.equal(variants[0].finishedGoodsQty, 1)
+  assert.equal(variants[0].availabilityStatus, 'PREORDER')
+  assert.equal(variants[0].inStock, false)
+  assert.equal(tx.product.update.mock.callCount(), 0)
   // beads (all): 100 - 3*4 = 88 ; clasp (Blue): 50 - 1*4 = 46 ; red-only: untouched
   assert.equal(materials[0].stockQty, 88)
   assert.equal(materials[1].stockQty, 46)
@@ -342,7 +344,7 @@ test('production adds finished goods and consumes matching materials', async () 
   assert.equal(result.materialsConsumed.length, 2)
 })
 
-test('production starts tracking an untracked variant', async () => {
+test('production leaves an untracked variant untracked and unavailable', async () => {
   const variants: VariantRow[] = [
     {
       id: 'v1',
@@ -361,5 +363,8 @@ test('production starts tracking an untracked variant', async () => {
     qty: 3,
   })
 
-  assert.equal(variants[0].finishedGoodsQty, 3)
+  assert.equal(variants[0].finishedGoodsQty, null)
+  assert.equal(variants[0].availabilityStatus, 'PREORDER')
+  assert.equal(variants[0].inStock, false)
+  assert.equal(tx.product.update.mock.callCount(), 0)
 })

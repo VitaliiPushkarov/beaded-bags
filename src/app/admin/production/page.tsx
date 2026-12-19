@@ -289,8 +289,8 @@ export default async function AdminProductionPage({ searchParams }: PageProps) {
             },
           })
 
-          // Add the produced units to finished-goods stock and consume the
-          // variant's materials from Material.stockQty.
+          // Consume the variant's materials. Finished-goods stock and
+          // availability updates are temporarily paused in the inventory helper.
           const production = await applyProductionInventoryTx(tx, {
             productId: variant.productId,
             variantId: variant.id,

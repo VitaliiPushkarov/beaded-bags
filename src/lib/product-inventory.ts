@@ -28,6 +28,10 @@ const PRODUCT_SNAPSHOT_SELECT = {
   status: true,
 } satisfies Prisma.ProductSelect
 
+// Temporary pause: production records must not change finished-goods stock
+// or storefront availability. Material consumption remains enabled.
+const PRODUCTION_UPDATES_FINISHED_GOODS = false
+
 type InventoryDbClient = Prisma.TransactionClient
 
 export type InventorySettlementProductSnapshot = {
@@ -330,10 +334,9 @@ export type ProductionInventoryResult = {
   materialsConsumed: Array<{ materialId: string; deductedQty: number }>
 }
 
-// Record the inventory side of a finished-goods production run: add the
-// produced units to the variant's finished-goods stock (creating the tracking
-// row if it did not exist yet) and consume the raw materials that go into that
-// variant, deducting them from Material.stockQty. Material stock may go
+// Record the inventory side of a production run. Finished-goods updates are
+// temporarily paused; consume the raw materials that go into the variant,
+// deducting them from Material.stockQty. Material stock may go
 // negative so that under-logged material purchases surface as a shortage
 // rather than silently clamping.
 export async function applyProductionInventoryTx(
@@ -350,16 +353,17 @@ export async function applyProductionInventoryTx(
     return { productSnapshots: [], materialsConsumed: [] }
   }
 
-  // 1) Produce finished goods.
-  await tx.productVariantInventory.upsert({
-    where: { variantId: input.variantId },
-    create: { variantId: input.variantId, finishedGoodsQty: qty },
-    update: { finishedGoodsQty: { increment: qty } },
-  })
-  await syncVariantAvailabilityForCurrentInventory(tx, input.variantId)
-  await syncProductInStockFromVariants(tx, input.productId)
+  if (PRODUCTION_UPDATES_FINISHED_GOODS) {
+    await tx.productVariantInventory.upsert({
+      where: { variantId: input.variantId },
+      create: { variantId: input.variantId, finishedGoodsQty: qty },
+      update: { finishedGoodsQty: { increment: qty } },
+    })
+    await syncVariantAvailabilityForCurrentInventory(tx, input.variantId)
+    await syncProductInStockFromVariants(tx, input.productId)
+  }
 
-  // 2) Consume the materials that go into this variant.
+  // Consume the materials that go into this variant.
   const usages = await tx.productMaterial.findMany({
     where: { productId: input.productId },
     select: { materialId: true, quantity: true, variantColor: true },
